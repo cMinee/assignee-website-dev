@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <script src="auth.js"></script>
+    <script>requireAuth();</script>
+    <div class="app-container">
+        <!-- Sidebar will be injected here -->
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Project Content -->
+            <div class="dashboard-content">
+                <!-- Header Section -->
+                <div class="page-header-card">
+                    <h2>Project Management</h2>
+                    <div class="header-actions">
+                        <button id="import-project-btn" class="icon-btn" title="Import from Excel"><i class="fa-solid fa-download"></i></button>
+                        <input type="file" id="import-project-input" accept=".xlsx,.xls" style="display:none">
+                        <button id="export-project-btn" class="icon-btn" title="Export to Excel"><i class="fa-solid fa-upload"></i></button>
+                        <button class="primary-btn"><i class="fa-solid fa-plus"></i> New</button>
+                    </div>
+                </div>
+
+                <!-- Filter Section -->
+                <div class="filter-card">
+                    <div class="filter-inputs">
+                        <div class="input-group">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="search-project" placeholder="Search by Project Name">
+                        </div>
+                        <div class="input-group">
+                            <i class="fa-solid fa-building"></i>
+                            <input type="text" id="search-vendor" placeholder="Vendor">
+                        </div>
+                        <div class="input-group">
+                            <i class="fa-solid fa-user"></i>
+                            <input type="text" id="search-assignee" placeholder="Assignee">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Table Section -->
+                <div class="table-card">
+                    <div class="table-header-info">
+                        <span>Total: <span id="total-count">0</span></span>
+                    </div>
+                    <div class="table-container">
+                        <table class="employee-table"> <!-- Reusing employee table styles -->
+                            <thead>
+                                <tr>
+                                    <th class="checkbox-col"><input type="checkbox" id="select-all"></th>
+                                    <th>Project ID</th>
+                                    <th>Project Name</th>
+                                    <th>Vendor</th>
+                                    <th>Start Date</th>
+                                    <th>End Date</th>
+                                    <th>Task Status</th>
+                                    <th>Assignee</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="project-table-body">
+                                <!-- Rows will be populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- New Project Modal -->
+    <div id="new-project-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Project</h3>
+                <button class="close-modal-btn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="new-project-form">
+                    <div class="form-group">
+                        <label for="proj-id">Project ID <span class="required">*</span></label>
+                        <input type="text" id="proj-id" placeholder="P001" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="proj-name">Project Name <span class="required">*</span></label>
+                        <input type="text" id="proj-name" placeholder="ระบุชื่อโปรเจค" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="proj-detail">Detail</label>
+                        <textarea id="proj-detail" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="proj-role">Role / Responsibility</label>
+                        <input type="text" id="proj-role" placeholder="Project Manager, Developer...">
+                    </div>
+                    <div class="form-group">
+                        <label for="proj-start">Start Date <span class="required">*</span></label>
+                        <input type="date" id="proj-start" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="proj-end">End Date <span class="required">*</span></label>
+                        <input type="date" id="proj-end" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="proj-assignee">Assignee <span class="required">*</span></label>
+                        <select id="proj-assignee" required>
+                            <option value="">Select employee</option>
+                        </select>
+                    </div>
+                    <!-- horizaton line -->
+                    <hr>
+                    <div class="form-group">
+                        <label for="proj-vendor">Vendor <span class="required">*</span></label>
+                        <input type="text" id="proj-vendor" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group" style="flex: 1;">
+                            <label for="proj-zip">Postal Code <span class="required">*</span></label>
+                            <input type="text" id="proj-zip" placeholder="10xxx" maxlength="5" required>
+                        </div>
+                        <div class="form-group" style="flex: 2;">
+                            <label for="proj-district">District / Province</label>
+                            <input type="text" id="proj-district" placeholder="District / Province">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="proj-site-detail">Site Detail (House No, Street) <span class="required">*</span></label>
+                        <input type="text" id="proj-site-detail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="proj-status">Status (%)</label>
+                        <input type="number" id="proj-status" min="0" max="100" value="0">
+                    </div>
+                    <button type="submit" class="submit-btn" id="project-submit-btn">Create</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="navbar.js"></script>
+    <script src="sidebar.js"></script>
+    <script>
+        renderSidebar('project');
+        renderNavbar({ titleText: 'Project' });
+    </script>
+    <script src="shared-data.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="project.js"></script>
+</body>
+</html>

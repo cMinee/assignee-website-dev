@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Detail</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .project-hero {
+            justify-content: space-between;
+            gap: 20px;
+        }
+        .project-avatar {
+            background: linear-gradient(135deg, #1A237E, #3949AB);
+            color: #fff;
+        }
+        .eyebrow {
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            margin-bottom: 6px;
+        }
+        .project-progress {
+            background: #f7f6f5;
+            padding: 18px;
+            border-radius: 16px;
+            min-width: 300px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+        }
+        .project-progress .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .status-pill {
+            padding: 6px 10px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            background: #111;
+            color: #fff;
+        }
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            border-radius: 999px;
+            background: #e5e4e4;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, #1A237E, #42A5F5);
+            border-radius: inherit;
+            transition: width 0.4s ease;
+        }
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        .list-tight {
+            list-style: none;
+            padding-left: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .list-tight li {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            line-height: 1.4;
+        }
+        .list-tight i {
+            color: #1A237E;
+            margin-top: 2px;
+        }
+        .muted-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .meta-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            background: #f7f6f5;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+        .meta-row span:last-child {
+            color: #1A237E;
+            font-weight: 700;
+        }
+        .split-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        @media (max-width: 1024px) {
+            .project-hero {
+                flex-direction: column;
+            }
+            .project-progress {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <script src="auth.js"></script>
+    <script>requireAuth();</script>
+    <div class="app-container">
+        <!-- Sidebar will be injected here -->
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="dashboard-content">
+                <div class="profile-header-card project-hero">
+                    <div class="profile-main">
+                        <div class="profile-avatar-large project-avatar">
+                            <i class="fa-solid fa-diagram-project"></i>
+                        </div>
+                        <div class="profile-info-primary" style="flex:1;">
+                            <p class="eyebrow">Project detail</p>
+                            <h2 id="proj-name">-</h2>
+                            <p class="emp-meta">
+                                <span id="proj-id">-</span>
+                                <span class="separator">|</span>
+                                Vendor: <span id="proj-vendor">-</span>
+                            </p>
+                            <div class="profile-badges">
+                                <div class="badge-item">
+                                    <div class="badge-icon"><i class="fa-regular fa-calendar"></i></div>
+                                    <div class="badge-text">
+                                        <span class="badge-label">Start date</span>
+                                        <span class="badge-value" id="proj-start">-</span>
+                                    </div>
+                                </div>
+                                <div class="badge-item">
+                                    <div class="badge-icon"><i class="fa-solid fa-flag-checkered"></i></div>
+                                    <div class="badge-text">
+                                        <span class="badge-label">End date</span>
+                                        <span class="badge-value" id="proj-end">-</span>
+                                    </div>
+                                </div>
+                                <div class="badge-item">
+                                    <div class="badge-icon"><i class="fa-solid fa-user"></i></div>
+                                    <div class="badge-text">
+                                        <span class="badge-label">Assignee</span>
+                                        <span class="badge-value" id="proj-assignee">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="margin-top:12px;">
+                                <button class="primary-btn" type="button" onclick="window.location.href='allocation.html'"><i class="fa-solid fa-circle-plus"></i> Allocation</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="project-progress">
+                        <div class="progress-header">
+                            <span>Overall progress</span>
+                            <span class="status-pill" id="proj-status-label">0%</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" id="proj-progress-fill"></div>
+                        </div>
+                        <div class="progress-meta">
+                            <span><i class="fa-regular fa-clock"></i> <span id="proj-days-left">-</span></span>
+                            <span><i class="fa-solid fa-gauge-high"></i> <span id="proj-health">-</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-grid-top">
+                    <div class="info-card">
+                        <h3><i class="fa-solid fa-note-sticky"></i> Project Summary</h3>
+                        <p id="proj-summary" class="card-content-placeholder">-</p>
+                    </div>
+                    <div class="info-card">
+                        <h3><i class="fa-regular fa-calendar-check"></i> Timeline & Health</h3>
+                        <div class="meta-grid">
+                            <div class="meta-row"><span>Start</span><span id="proj-start-inline">-</span></div>
+                            <div class="meta-row"><span>End</span><span id="proj-end-inline">-</span></div>
+                            <div class="meta-row"><span>Total duration</span><span id="proj-duration">-</span></div>
+                            <div class="meta-row"><span>Time to go</span><span id="proj-time-remaining">-</span></div>
+                        </div>
+                    </div>
+                    <div class="info-card">
+                        <h3><i class="fa-solid fa-people-group"></i> Team & Vendor</h3>
+                        <div class="meta-grid">
+                            <div class="meta-row"><span>Assignee</span><span id="proj-assignee-inline">-</span></div>
+                            <div class="meta-row"><span>Vendor</span><span id="proj-vendor-inline">-</span></div>
+                            <div class="meta-row"><span>Project ID</span><span id="proj-code-inline">-</span></div>
+                            <div class="meta-row"><span>Status</span><span id="proj-status-inline">-</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-grid-bottom">
+                    <div class="info-card active-border">
+                        <h3><i class="fa-solid fa-flag"></i> Milestones</h3>
+                        <ul class="list-tight" id="milestone-list"></ul>
+                    </div>
+                    <div class="info-card">
+                        <h3><i class="fa-solid fa-triangle-exclamation"></i> Risks & Next steps</h3>
+                        <div class="split-col">
+                            <div>
+                                <p class="muted-label">Risks / blockers</p>
+                                <ul class="list-tight" id="risk-list"></ul>
+                            </div>
+                            <div>
+                                <p class="muted-label">Next steps</p>
+                                <ul class="list-tight" id="next-steps"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="navbar.js"></script>
+    <script src="sidebar.js"></script>
+    <script>
+        renderSidebar('project');
+        renderNavbar();
+    </script>
+    <script src="shared-data.js"></script>
+    <script src="project-detail.js"></script>
+</body>
+</html>

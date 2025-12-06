@@ -1,0 +1,142 @@
+[
+    {
+        "id": "P001",
+        "name": "SCB QA Project",
+        "vendor": "SCB",
+        "startDate": "01/01/2025",
+        "endDate": "30/12/2025",
+        "status": 75,
+        "assignee": "John Doe",
+        "summary": "QA automation and regression coverage for the SCB retail platform, focusing on payment flows and release hardening.",
+        "scope": [
+            "Expand automation to 80% of checkout and payment journeys",
+            "Stabilize nightly regression suite with dashboard reporting",
+            "Coordinate UAT support with business owners each sprint"
+        ],
+        "milestones": [
+            "Automation smoke suite ready for SIT - Mar 2025",
+            "Performance baseline captured - Apr 2025",
+            "UAT sign-off checkpoint - Jun 2025"
+        ],
+        "risks": [
+            "Test data refresh cadence not aligned with sprint boundaries",
+            "Shared environments are frequently reset during release cutovers"
+        ],
+        "nextSteps": [
+            "Confirm UAT calendar with business and ops",
+            "Lock test data refresh schedule with infra team"
+        ]
+    },
+    {
+        "id": "P002",
+        "name": "BigC Frontend",
+        "vendor": "BigC",
+        "startDate": "15/02/2025",
+        "endDate": "30/12/2025",
+        "status": 40,
+        "assignee": "Jane Smith",
+        "summary": "Frontend revamp for BigC ecommerce, introducing new design system components and improving lighthouse scores.",
+        "scope": [
+            "Componentize homepage hero, promo tiles, and cart drawer",
+            "Implement performance budget and lazy-loading for media",
+            "Roll out design tokens for typography and spacing"
+        ],
+        "milestones": [
+            "Design token rollout completed - Mar 2025",
+            "Cart drawer A/B experiment live - May 2025",
+            "Lighthouse performance target met - Jul 2025"
+        ],
+        "risks": [
+            "Legacy stylesheets still coupled to server-rendered templates",
+            "Image CDN rules need revisiting for WebP and AVIF"
+        ],
+        "nextSteps": [
+            "Prioritize legacy stylesheet cleanup with platform team",
+            "Define experiment metrics with product analytics"
+        ]
+    },
+    {
+        "id": "P003",
+        "name": "Mobile App Revamp",
+        "vendor": "True",
+        "startDate": "01/03/2025",
+        "endDate": "30/09/2025",
+        "status": 10,
+        "assignee": "Michael Brown",
+        "summary": "Mobile app revamp focusing on onboarding and push delivery reliability for the new experience.",
+        "scope": [
+            "Modernize onboarding screens with analytics instrumentation",
+            "Improve push notification delivery metrics and observability",
+            "Refine session persistence across offline/online transitions"
+        ],
+        "milestones": [
+            "Onboarding redesign shipped - May 2025",
+            "Push delivery SLO agreed with infra - Jun 2025",
+            "Offline caching improvements in beta - Aug 2025"
+        ],
+        "risks": [
+            "Push provider changes require app store review timing",
+            "Legacy Android devices lack needed background permissions"
+        ],
+        "nextSteps": [
+            "Pilot push changes with internal testers",
+            "Document fallback path for legacy devices"
+        ]
+    },
+    {
+        "id": "P004",
+        "name": "Internal HR System",
+        "vendor": "Internal",
+        "startDate": "10/01/2025",
+        "endDate": "30/06/2025",
+        "status": 90,
+        "assignee": "Emily Davis",
+        "summary": "Internal HR system upgrade with workflow automation and role-based access improvements.",
+        "scope": [
+            "Digitize leave approvals and contract renewal workflows",
+            "Centralize access policies for HR, Finance, and Line Managers",
+            "Provide audit history and exportable reports"
+        ],
+        "milestones": [
+            "Workflow builder beta released - Feb 2025",
+            "RBAC policy templates finalized - Apr 2025",
+            "Org-wide rollout completion - Jun 2025"
+        ],
+        "risks": [
+            "Policy migration requires coordinated downtime",
+            "Report schemas still changing with Finance requirements"
+        ],
+        "nextSteps": [
+            "Schedule policy migration window with IT",
+            "Lock reporting schema with Finance stakeholders"
+        ]
+    },
+    {
+        "id": "P005",
+        "name": "E-commerce Platform",
+        "vendor": "Central",
+        "startDate": "01/04/2025",
+        "endDate": "31/12/2025",
+        "status": 0,
+        "assignee": "David Wilson",
+        "summary": "Greenfield ecommerce platform with modular checkout, catalog search, and order management consolidation.",
+        "scope": [
+            "Implement modular checkout with payment provider abstraction",
+            "Search relevance tuning with analytics feedback loop",
+            "Order management API integration across channels"
+        ],
+        "milestones": [
+            "Checkout MVP in sandbox - May 2025",
+            "Search tuning with analytics data - Jul 2025",
+            "Unified order service integrated - Oct 2025"
+        ],
+        "risks": [
+            "Vendor contract for payment provider not finalized",
+            "Search analytics pipeline depends on data platform uplift"
+        ],
+        "nextSteps": [
+            "Close payment provider contract and sandbox access",
+            "Align search telemetry schema with data team"
+        ]
+    }
+]

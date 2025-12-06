@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Allocation Detail</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <script src="auth.js"></script>
+    <script>requireAuth();</script>
+    <div class="app-container">
+        <main class="main-content">
+            <div class="dashboard-content">
+                <div class="page-header-card">
+                    <h2>Allocation Detail</h2>
+                    <div class="header-actions">
+                        <button class="primary-btn" type="button" onclick="window.location.href='allocation.html'"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                    </div>
+                </div>
+
+                <div class="allocation-hero">
+                    <div class="info-card">
+                        <div class="chip-row">
+                            <span id="alloc-status-chip" class="status-chip">-</span>
+                            <span id="alloc-site-chip" class="pill soft">Site: -</span>
+                        </div>
+                        <h2 id="alloc-project-name" class="alloc-title">-</h2>
+                        <p id="alloc-project-summary" class="muted-label" style="margin-bottom:12px;">-</p>
+                        <div class="meta-grid">
+                            <div>
+                                <p class="muted-label">Project ID</p>
+                                <p id="alloc-project-id" class="strong-text">-</p>
+                            </div>
+                            <div>
+                                <p class="muted-label">Role</p>
+                                <p id="alloc-project-role" class="strong-text">-</p>
+                            </div>
+                            <div>
+                                <p class="muted-label">Vendor</p>
+                                <p id="alloc-vendor" class="strong-text">-</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="info-card progress-card">
+                        <div class="progress-header">
+                            <div>
+                                <p class="muted-label">Progress</p>
+                                <div class="progress-value"><span id="alloc-progress-percent">0</span>%</div>
+                            </div>
+                            <div class="pill primary" id="alloc-days-left-pill">-</div>
+                        </div>
+                        <div class="progress-shell">
+                            <div class="progress-bar">
+                                <div id="alloc-progress-bar" class="progress-fill" style="width:0%;"></div>
+                            </div>
+                        </div>
+                        <div class="timeline-grid">
+                            <div>
+                                <p class="muted-label">Start</p>
+                                <p id="alloc-start" class="strong-text">-</p>
+                            </div>
+                            <div>
+                                <p class="muted-label">End</p>
+                                <p id="alloc-end" class="strong-text">-</p>
+                            </div>
+                            <div>
+                                <p class="muted-label">Duration</p>
+                                <p id="alloc-duration" class="strong-text">-</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-grid-bottom allocation-grid">
+                    <div class="info-card">
+                        <h3>Assignment</h3>
+                        <p><strong>Employee:</strong> <span id="alloc-employee-name">-</span></p>
+                        <p><strong>Role:</strong> <span id="alloc-employee-role">-</span></p>
+                        <p><strong>Reporter:</strong> <span id="alloc-reporter">-</span></p>
+                        <p><strong>Status:</strong> <span id="alloc-status" class="status-inline">-</span></p>
+                    </div>
+                    <div class="info-card">
+                        <h3>Project Scope</h3>
+                        <p id="alloc-project-summary-dup" class="muted-label" style="margin-bottom:10px;">-</p>
+                        <ul id="alloc-project-scope" class="list-tight"></ul>
+                    </div>
+                    <div class="info-card">
+                        <h3>Milestones & Risks</h3>
+                        <p class="muted-label">Milestones</p>
+                        <ul id="alloc-project-milestones" class="list-tight"></ul>
+                        <p class="muted-label" style="margin-top:12px;">Risks</p>
+                        <ul id="alloc-project-risks" class="list-tight"></ul>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="navbar.js"></script>
+    <script src="shared-data.js"></script>
+    <script src="sidebar.js"></script>
+    <script>
+        renderSidebar('allocation');
+        renderNavbar();
+    </script>
+    <script src="allocation-detail.js"></script>
+</body>
+</html>

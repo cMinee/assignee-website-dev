@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Employee Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <script src="auth.js"></script>
+    <script>
+      requireAuth();
+    </script>
+    <div class="app-container">
+        <!-- Sidebar will be injected here -->
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <!-- Dashboard Content -->
+        <div class="dashboard-content">
+          <!-- Welcome Section -->
+          <div class="welcome-section">
+            <div class="welcome-text">
+              <h1>Welcome, <span id="user-name">Super Admin</span></h1>
+              <p id="current-date">Mon, 24 November 2025</p>
+            </div>
+            <div>
+              <button class="icon-btn" type="button" title="Export PDF File" id="export-pdf-btn">
+                <i class="fa-solid fa-file-pdf"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Stats Grid -->
+          <div class="stats-grid">
+            <!-- Card 1 -->
+            <a class="stat-card stat-card-link" href="employee.html">
+              <div class="stat-header">
+                <i class="fa-solid fa-users-viewfinder"></i>
+                <span>Total Employees</span>
+              </div>
+              <div class="stat-body">
+                <span id="total-employees" class="stat-number">0</span>
+                <div class="stat-arrow">
+                  <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </div>
+              </div>
+            </a>
+
+            <!-- Card 2 -->
+            <a class="stat-card stat-card-link" href="employee.html">
+              <div class="stat-header">
+                <i class="fa-solid fa-briefcase"></i>
+                <span>Permanent</span>
+              </div>
+              <div class="stat-body">
+                <span id="employees-permanent" class="stat-number">0</span>
+                <div class="stat-arrow">
+                  <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </div>
+              </div>
+            </a>
+
+            <!-- Card 3 -->
+            <a class="stat-card stat-card-link" href="employee.html">
+              <div class="stat-header">
+                <i class="fa-solid fa-file-contract"></i>
+                <span>Contract</span>
+              </div>
+              <div class="stat-body">
+                <span id="employees-contract" class="stat-number">0</span>
+                <div class="stat-arrow">
+                  <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </div>
+              </div>
+            </a>
+
+            <!-- Card 4: Employees mini chart -->
+            <a class="stat-card graph-card-small stat-card-link" href="employee.html">
+              <div class="graph-placeholder">
+                <canvas id="employees-chart" width="300" height="140"></canvas>
+              </div>
+            </a>
+
+            <!-- Card 5 -->
+            <a class="stat-card stat-card-link" href="project.html">
+              <div class="stat-header">
+                <i class="fa-solid fa-folder"></i>
+                <span>Total Project</span>
+              </div>
+              <div class="stat-body">
+                <span id="total-projects" class="stat-number">0</span>
+                <div class="stat-arrow">
+                  <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </div>
+              </div>
+            </a>
+
+            <!-- Card 6 -->
+            <a class="stat-card stat-card-link" href="project.html">
+              <div class="stat-header">
+                <i class="fa-solid fa-person-digging"></i>
+                <span>Running Project</span>
+              </div>
+              <div class="stat-body">
+                <span id="running-projects" class="stat-number">0</span>
+                <div class="stat-arrow">
+                  <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </div>
+              </div>
+            </a>
+
+            <!-- Card 7 -->
+            <a class="stat-card stat-card-link" href="project.html">
+              <div class="stat-header">
+                <i class="fa-solid fa-hourglass-half"></i>
+                <span>Pending Project</span>
+              </div>
+              <div class="stat-body">
+                <span id="pending-projects" class="stat-number">0</span>
+                <div class="stat-arrow">
+                  <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </div>
+              </div>
+            </a>
+
+            <!-- Card 8: Projects mini chart -->
+            <a class="stat-card graph-card-small stat-card-link" href="project.html">
+              <div class="graph-placeholder">
+                <canvas id="projects-chart" width="300" height="140"></canvas>
+              </div>
+            </a>
+          </div>
+
+          <!-- Bottom Section -->
+          <div class="bottom-section">
+            <!-- Project List -->
+            <div class="project-list-card">
+              <h3>Project</h3>
+              <div id="project-items" class="project-items">
+                <!-- Top 3 projects by progress will be injected here -->
+              </div>
+            </div>
+
+            <!-- Project Progress Graph -->
+            <div class="project-progress-card">
+              <h3>Project Progress</h3>
+              <div class="big-graph-placeholder">
+                <canvas id="projects-progress" width="600" height="300"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script src="navbar.js"></script>
+    <script src="shared-data.js"></script>
+    <script src="sidebar.js"></script>
+    <script>
+        renderSidebar('dashboard');
+        renderNavbar();
+    </script>
+    <script>
+      hydrateUserUI();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+    <script>
+      const pdfBtn = document.getElementById('export-pdf-btn');
+      if (pdfBtn) {
+        pdfBtn.addEventListener('click', () => window.print());
+      }
+    </script>
+  </body>
+</html>

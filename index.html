@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Employee Portal Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="login-body">
+    <div class="login-wrapper">
+      <div class="login-hero">
+        <div>
+          <p class="eyebrow">Prototype Employee Assign</p>
+          <h1>Sign in to your workspace</h1>
+          <p class="subtext">
+            Use the mock credentials to preview the dashboard experience.
+            Projects and employee data stay local to this prototype.
+          </p>
+          <ul class="login-highlights">
+            <li><i class="fa-solid fa-shield"></i>Local-only mock auth</li>
+            <li><i class="fa-solid fa-chart-line"></i>See dashboard after login</li>
+            <li><i class="fa-solid fa-person-digging"></i>Switch accounts instantly</li>
+          </ul>
+        </div>
+        <div class="login-illustration" aria-hidden="true">
+          <div class="blob one"></div>
+          <div class="blob two"></div>
+          <div class="blob three"></div>
+        </div>
+      </div>
+
+        <div class="login-card">
+        <div class="login-card-header">
+          <div class="brand-mark">
+            <i class="fa-solid fa-table-cells-large"></i>
+          </div>
+          <div>
+            <p class="eyebrow">Employee Portal</p>
+            <h2>Welcome back</h2>
+          </div>
+        </div>
+        <form id="login-form" class="login-form">
+          <label for="email">Email</label>
+          <div class="input-shell">
+            <i class="fa-solid fa-at"></i>
+            <input id="email" name="email" type="email" placeholder="admin@example.com" required />
+          </div>
+
+          <label for="password">Password</label>
+          <div class="input-shell">
+            <i class="fa-solid fa-lock"></i>
+            <input id="password" name="password" type="password" placeholder="••••••" required />
+          </div>
+
+          <div class="login-meta">
+            <div class="login-hint">
+              Try <strong>admin@example.com</strong> / <strong>123456</strong>
+            </div>
+            <button type="button" id="fill-demo" class="ghost-btn">Fill demo</button>
+          </div>
+
+          <button type="submit" class="primary-btn login-submit">Sign in</button>
+          <p id="login-error" class="login-error" role="alert" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="login.js"></script>
+  </body>
+</html>

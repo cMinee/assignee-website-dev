@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Detail</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <script src="auth.js"></script>
+    <script>requireAuth();</script>
+    <div class="app-container">
+        <!-- Sidebar will be injected here -->
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Detail Content -->
+            <div class="dashboard-content">
+                <!-- Profile Header -->
+                <div class="profile-header-card">
+                    <div class="profile-main">
+                        <div class="profile-avatar-large">
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                        <div class="profile-info-primary">
+                            <h2 id="emp-name">sawasdee jaaa</h2>
+                            <p class="emp-meta"><span id="emp-id">EMP00001</span> <span class="separator">|</span> start join: <span id="emp-start">01/01/2001</span></p>
+                            
+                            <div class="profile-badges">
+                                <div class="badge-item">
+                                    <div class="badge-icon"><i class="fa-solid fa-briefcase"></i></div>
+                                    <div class="badge-text">
+                                        <span class="badge-label">Role</span>
+                                        <span class="badge-value" id="emp-role">-</span>
+                                    </div>
+                                </div>
+                                <div class="badge-item">
+                                    <div class="badge-icon"><i class="fa-solid fa-people-group"></i></div>
+                                    <div class="badge-text">
+                                        <span class="badge-label">Department</span>
+                                        <span class="badge-value" id="emp-dept">-</span>
+                                    </div>
+                                </div>
+                                <div class="badge-item">
+                                    <div class="badge-icon"><i class="fa-solid fa-user-tie"></i></div>
+                                    <div class="badge-text">
+                                        <span class="badge-label">Supervisor</span>
+                                        <span class="badge-value" id="emp-supervisor">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="margin-top:12px;">
+                                <button class="primary-btn" type="button" id="open-emp-allocation"><i class="fa-solid fa-circle-plus"></i> Allocation</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Info Grid -->
+                <div class="info-grid-top">
+                    <div class="info-card">
+                        <h3>Work Experience</h3>
+                        <div id="work-experience" class="card-content-placeholder"></div>
+                    </div>
+                    <div class="info-card">
+                        <h3>ข้อมูลติดต่อ</h3>
+                        <div id="contact-info" class="card-content-placeholder"></div>
+                    </div>
+                    <div class="info-card">
+                        <h3>Personal information</h3>
+                        <div id="personal-info" class="card-content-placeholder"></div>
+                    </div>
+                </div>
+
+                <div class="info-grid-bottom">
+                    <div class="info-card">
+                        <h3><i class="fa-solid fa-screwdriver-wrench"></i> Skills</h3>
+                        <div id="skills-content" class="card-content-placeholder"></div>
+                    </div>
+                    <div class="info-card active-border">
+                        <h3><i class="fa-solid fa-star"></i> Experience</h3>
+                        <div id="experience-content" class="card-content-placeholder"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <div id="emp-allocation-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Assign Allocation</h3>
+                <button class="close-modal-btn" type="button"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="emp-allocation-form">
+                    <div class="form-group">
+                        <label for="alloc-project-select">Project</label>
+                        <select id="alloc-project-select" required>
+                            <option value="">Select a project</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="alloc-role-input">Role</label>
+                        <input type="text" id="alloc-role-input" placeholder="e.g. Backend Developer" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="alloc-start-input">Start join project date</label>
+                        <input type="date" id="alloc-start-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="alloc-reporter-select">Reporter</label>
+                        <select id="alloc-reporter-select" required>
+                            <option value="">Select reporter</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="alloc-progress-input">Progress (%)</label>
+                        <input type="number" id="alloc-progress-input" min="0" max="100" value="0">
+                    </div>
+                    <button type="submit" class="submit-btn" id="emp-allocation-submit">Create</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script src="navbar.js"></script>
+    <script src="sidebar.js"></script>
+    <script>
+        renderSidebar('employee');
+        renderNavbar({ titleText: 'Employee Detail' });
+    </script>
+    <script src="shared-data.js"></script>
+    <script src="employee-detail.js"></script>
+    <!-- We can add a simple script to load data if needed, or just static for now -->
+</body>
+</html>
