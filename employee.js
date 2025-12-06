@@ -361,11 +361,14 @@ document.addEventListener('DOMContentLoaded', () => {
             alert('ไม่พบตัวอ่าน Excel (XLSX) กรุณาเชื่อมต่ออินเทอร์เน็ตหรือเพิ่มไลบรารี XLSX');
             return;
         }
+        const isCsv = file.name.toLowerCase().endsWith('.csv');
         const reader = new FileReader();
         reader.onload = (e) => {
             try {
-                const data = new Uint8Array(e.target.result);
-                const workbook = XLSX.read(data, { type: 'array' });
+                const content = e.target.result;
+                const workbook = isCsv
+                    ? XLSX.read(content, { type: 'string' })
+                    : XLSX.read(new Uint8Array(content), { type: 'array' });
                 const sheetName = workbook.SheetNames[0];
                 const worksheet = workbook.Sheets[sheetName];
                 const json = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
@@ -381,7 +384,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 importInput.value = '';
             }
         };
-        reader.readAsArrayBuffer(file);
+        if (isCsv) reader.readAsText(file);
+        else reader.readAsArrayBuffer(file);
     }
 
     function attachImportHandlers() {

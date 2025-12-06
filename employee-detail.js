@@ -15,6 +15,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const roleInput = document.getElementById('alloc-role-input');
     const startInput = document.getElementById('alloc-start-input');
     const progressInput = document.getElementById('alloc-progress-input');
+    const workExperienceEl = document.getElementById('work-experience');
+    const toggleWorkHistoryBtn = document.getElementById('toggle-work-history');
 
     function getQueryParam(name) {
         const url = new URL(window.location.href);
@@ -77,9 +79,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const personalEl = document.getElementById('personal-info');
         if (personalEl) personalEl.innerHTML = personalHtml;
 
-        const workEl = document.getElementById('work-experience');
-        if (workEl) workEl.innerHTML = `<p>${escapeHtml(emp?.experience || '-')}</p>`;
-
         renderList('skills-content', emp?.skills || []);
         const expEl = document.getElementById('experience-content');
         if (expEl) expEl.innerHTML = `<p>${escapeHtml(emp?.experience || '-')}</p>`;
@@ -141,6 +140,41 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    function renderWorkHistory(collapsedCount = 3) {
+        if (!workExperienceEl || !state.employee) return;
+        const collapsed = workExperienceEl.dataset.collapsed !== 'false';
+        const history = state.allocations
+            .filter(a => String(a.employeeId) === String(state.employee.id))
+            .sort((a, b) => new Date(b.start || 0) - new Date(a.start || 0));
+
+        if (history.length === 0) {
+            workExperienceEl.innerHTML = '<p class="muted-label">No allocation history</p>';
+        } else {
+            const items = collapsed ? history.slice(0, collapsedCount) : history;
+            workExperienceEl.innerHTML = items.map(a => {
+                const period = [a.start, a.end].filter(Boolean).join(' - ');
+                const status = a.status || 'Planned';
+                const progress = a.progress !== undefined && a.progress !== null ? ` • ${a.progress}%` : '';
+                return `
+                    <div class="assignment-item">
+                        <div>
+                            <div class="assignment-title">${escapeHtml(a.projectName || a.projectId || '')}</div>
+                            <div class="assignment-meta">${escapeHtml(a.role || '')}${period ? ` • ${escapeHtml(period)}` : ''}</div>
+                        </div>
+                        <span class="pill soft">${escapeHtml(status)}${progress}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        if (toggleWorkHistoryBtn) {
+            const icon = toggleWorkHistoryBtn.querySelector('i');
+            const needsToggle = history.length > collapsedCount;
+            toggleWorkHistoryBtn.style.display = needsToggle ? 'inline-flex' : 'none';
+            if (icon) icon.className = collapsed ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-up';
+        }
+    }
+
     function generateId(prefix) {
         if (window.sharedData && typeof window.sharedData.generateId === 'function') {
             return window.sharedData.generateId(prefix, state.allocations, 3);
@@ -161,6 +195,7 @@ document.addEventListener('DOMContentLoaded', () => {
             populateEmployeeUI(state.employee || {});
             populateProjectsDropdown();
             populateReporterDropdown();
+            renderWorkHistory();
         } catch (err) {
             console.error('Failed to load data', err);
         }
@@ -213,6 +248,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             state.allocations.unshift(payload);
             saveAllocations(state.allocations);
+            renderWorkHistory();
             closeModal();
             form.reset();
             alert('สร้าง allocation สำเร็จ');
@@ -227,7 +263,17 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    function wireHistoryToggle() {
+        if (!toggleWorkHistoryBtn || !workExperienceEl) return;
+        toggleWorkHistoryBtn.addEventListener('click', () => {
+            const collapsed = workExperienceEl.dataset.collapsed !== 'false';
+            workExperienceEl.dataset.collapsed = collapsed ? 'false' : 'true';
+            renderWorkHistory();
+        });
+    }
+
     wireModal();
+    wireHistoryToggle();
     handleFormSubmit();
     initData();
 });

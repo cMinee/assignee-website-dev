@@ -1,4 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
+    let currentProject = null;
+    let employees = [];
+    let allocations = [];
     const getQueryParam = (name) => new URL(window.location.href).searchParams.get(name);
 
     const setText = (id, value) => {
@@ -126,6 +129,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ...obj
         });
 
+        currentProject = project;
         const { id, name, vendor, startDate, endDate, status, assignee, summary, scope, milestones, risks, nextSteps } = withDefaults(project);
 
         setText('proj-name', name || '-');
@@ -163,7 +167,108 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const health = computeHealth(status, start, end);
         setText('proj-health', health);
+        return currentProject;
     };
 
-    loadProject();
+    const loadEmployees = async () => {
+        try {
+            if (window.sharedData) {
+                const list = await window.sharedData.loadEmployeesData();
+                employees = Array.isArray(list) ? list : [];
+            }
+        } catch (err) {
+            console.warn('Unable to load employees from sharedData', err);
+            employees = [];
+        }
+    };
+
+    const loadAllocations = async () => {
+        try {
+            if (window.sharedData) {
+                const list = await window.sharedData.loadAllocationsData();
+                allocations = Array.isArray(list) ? list : [];
+            }
+        } catch (err) {
+            console.warn('Unable to load allocations from sharedData', err);
+            allocations = [];
+        }
+    };
+
+    const populateEmployeeSelect = (selectEl, placeholder) => {
+        if (!selectEl) return;
+        const opts = ['<option value="">', placeholder || 'Select employee', '</option>'];
+        opts.push(...employees.map(emp => `<option value="${emp.id}">${escapeHtml(emp.name || emp.id)}</option>`));
+        selectEl.innerHTML = opts.join('');
+    };
+
+    const wireAllocationModal = () => {
+        const openBtn = document.getElementById('open-allocation-from-project');
+        const modal = document.getElementById('project-allocation-modal');
+        const closeBtn = modal ? modal.querySelector('.close-modal-btn') : null;
+        const form = document.getElementById('project-allocation-form');
+        const assigneeSelect = document.getElementById('proj-alloc-assignee');
+        const reporterSelect = document.getElementById('proj-alloc-reporter');
+        const roleInput = document.getElementById('proj-alloc-role');
+        const startInput = document.getElementById('proj-alloc-start');
+
+        if (!modal || !openBtn || !form) return;
+
+        const openModal = () => {
+            populateEmployeeSelect(assigneeSelect, 'Select employee');
+            populateEmployeeSelect(reporterSelect, 'Select reporter');
+            if (currentProject?.startDate) startInput.value = currentProject.startDate;
+            modal.classList.add('active');
+        };
+        const closeModal = () => modal.classList.remove('active');
+
+        openBtn.addEventListener('click', openModal);
+        if (closeBtn) closeBtn.addEventListener('click', closeModal);
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!window.sharedData || !currentProject) return;
+            const assigneeId = assigneeSelect.value;
+            const reporterId = reporterSelect.value;
+            const assignee = employees.find(emp => String(emp.id) === String(assigneeId));
+            const reporter = employees.find(emp => String(emp.id) === String(reporterId));
+            if (!assigneeId) {
+                alert('Please select an assignee');
+                return;
+            }
+            const payload = {
+                id: window.sharedData.generateId('AL', allocations, 3),
+                projectId: currentProject.id,
+                projectName: currentProject.name || currentProject.id,
+                projectSummary: currentProject.summary || currentProject.detail || '',
+                projectScope: currentProject.scope || [],
+                projectMilestones: currentProject.milestones || [],
+                projectRisks: currentProject.risks || [],
+                employeeId: assignee?.id || assigneeId,
+                employeeName: assignee?.name || assigneeId,
+                reporterId: reporter?.id || reporterId || '',
+                reporterName: reporter?.name || reporterId || '',
+                role: (roleInput.value || '').trim(),
+                site: currentProject.site || '',
+                start: startInput.value || currentProject.startDate || '',
+                end: currentProject.endDate || '',
+                progress: currentProject.progress ?? currentProject.status ?? 0,
+                status: 'In Progress'
+            };
+            allocations.unshift(payload);
+            window.sharedData.saveAllocationsData(allocations);
+            alert('Allocation created and linked to this project');
+            form.reset();
+            closeModal();
+        });
+    };
+
+    const init = async () => {
+        await Promise.all([loadProject(), loadEmployees(), loadAllocations()]);
+        wireAllocationModal();
+    };
+
+    init();
 });

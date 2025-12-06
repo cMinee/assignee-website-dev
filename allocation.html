@@ -20,7 +20,7 @@
                     <h2>Allocation</h2>
                     <div class="header-actions">
                         <button id="import-allocation-btn" class="icon-btn" title="Import from Excel"><i class="fa-solid fa-download"></i></button>
-                        <input type="file" id="import-allocation-input" accept=".xlsx,.xls" style="display:none">
+                        <input type="file" id="import-allocation-input" accept=".xlsx,.xls,.csv" style="display:none">
                         <button id="export-allocation-btn" class="icon-btn" title="Export to Excel"><i class="fa-solid fa-upload"></i></button>
                         <button class="primary-btn" id="open-allocation-modal"><i class="fa-solid fa-plus"></i> Create Allocation</button>
                     </div>
@@ -40,6 +40,45 @@
                             <i class="fa-solid fa-location-dot"></i>
                             <input type="text" id="search-allocation-site" placeholder="Site">
                         </div>
+                    </div>
+                </div>
+
+                <!-- Allocation Summary Cards -->
+                <div class="allocation-summary">
+                    <div class="summary-card">
+                        <div class="summary-card-header">
+                            <div>
+                                <p class="eyebrow">Availability</p>
+                                <h4>Available employees</h4>
+                            </div>
+                            <button class="icon-btn collapse-btn" type="button" data-target="available-list">
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+                        </div>
+                        <ul class="summary-list" id="available-list" data-collapsed="true"></ul>
+                    </div>
+
+                    <div class="summary-card">
+                        <div class="summary-card-header">
+                            <div>
+                                <p class="eyebrow">Coverage</p>
+                                <h4>Projects needing assignee</h4>
+                            </div>
+                            <button class="icon-btn collapse-btn" type="button" data-target="unassigned-list">
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+                        </div>
+                        <ul class="summary-list" id="unassigned-list" data-collapsed="true"></ul>
+                    </div>
+
+                    <div class="summary-card">
+                        <div class="summary-card-header">
+                            <div>
+                                <p class="eyebrow">Snapshot</p>
+                                <h4>Allocation status</h4>
+                            </div>
+                        </div>
+                        <ul class="summary-list" id="allocation-status-list"></ul>
                     </div>
                 </div>
 
@@ -121,6 +160,10 @@
                             <option value="In Progress">In Progress</option>
                             <option value="Completed">Completed</option>
                         </select>
+                    </div>
+                    <div class="form-group" id="alloc-progress-group" style="display:none;">
+                        <label for="alloc-progress">Progress (%)</label>
+                        <input type="number" id="alloc-progress" min="0" max="100" value="0">
                     </div>
                     <button type="submit" class="submit-btn" id="allocation-submit">Create</button>
                 </form>

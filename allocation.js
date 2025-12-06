@@ -24,10 +24,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const startInput = document.getElementById('alloc-start');
     const endInput = document.getElementById('alloc-end');
     const statusInput = document.getElementById('alloc-status');
+    const progressInput = document.getElementById('alloc-progress');
+    const progressGroup = document.getElementById('alloc-progress-group');
 
     const importBtn = document.getElementById('import-allocation-btn');
     const importInput = document.getElementById('import-allocation-input');
     const exportBtn = document.getElementById('export-allocation-btn');
+    const availableList = document.getElementById('available-list');
+    const unassignedList = document.getElementById('unassigned-list');
+    const statusList = document.getElementById('allocation-status-list');
 
     let projects = [];
     let employees = [];
@@ -68,11 +73,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function populateSelect(selectEl, list, labelKey = 'name') {
         if (!selectEl) return;
-        const opts = ['<option value=\"\">Select</option>'].concat(
-            list.map(item => `<option value=\"${item.id}\">${item[labelKey] || item.id}</option>`)
+        const opts = ['<option value="">Select</option>'].concat(
+            list.map(item => `<option value="${item.id}">${item[labelKey] || item.id}</option>`)
         );
         selectEl.innerHTML = opts.join('');
     }
+
+    const escapeHtml = (str) => String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
 
     function renderTable(data) {
         tableBody.innerHTML = '';
@@ -118,6 +130,69 @@ document.addEventListener('DOMContentLoaded', () => {
             (a.site || '').toLowerCase().includes(s)
         ));
         renderTable(filtered);
+        renderSummaryCards();
+    }
+
+    function renderSummaryCards() {
+        renderAvailableEmployees();
+        renderUnassignedProjects();
+        renderStatusSnapshot();
+    }
+
+    function renderAvailableEmployees(collapsedCount = 3) {
+        if (!availableList) return;
+        const activeEmployeeIds = new Set(
+            allocations
+                .filter(a => (a.status || '').toLowerCase() !== 'completed')
+                .map(a => String(a.employeeId))
+        );
+        const available = employees.filter(emp => !activeEmployeeIds.has(String(emp.id)));
+        renderExpandableList(availableList, available.map(emp => emp.name || emp.id), collapsedCount, 'No available employees');
+    }
+
+    function renderUnassignedProjects(collapsedCount = 3) {
+        if (!unassignedList) return;
+        const allocatedProjectIds = new Set(allocations.map(a => String(a.projectId)));
+        const unassigned = projects.filter(p => !allocatedProjectIds.has(String(p.id)));
+        renderExpandableList(unassignedList, unassigned.map(p => p.name || p.id), collapsedCount, 'All projects assigned');
+    }
+
+    function renderStatusSnapshot() {
+        if (!statusList) return;
+        const counts = allocations.reduce((acc, a) => {
+            const key = (a.status || 'Unknown').toLowerCase();
+            acc[key] = (acc[key] || 0) + 1;
+            return acc;
+        }, {});
+        const entries = Object.entries(counts);
+        if (entries.length === 0) {
+            statusList.innerHTML = `<li class="muted-label">No allocation data</li>`;
+            return;
+        }
+        statusList.innerHTML = entries.map(([key, val]) => {
+            const label = key.replace(/\b\w/g, c => c.toUpperCase());
+            return `<li><span>${label}</span><span class="pill">${val}</span></li>`;
+        }).join('');
+    }
+
+    function renderExpandableList(listEl, items, collapsedCount, emptyText) {
+        const collapsed = listEl.dataset.collapsed !== 'false';
+        const visibleItems = collapsed ? items.slice(0, collapsedCount) : items;
+        if (!items.length) {
+            listEl.innerHTML = `<li class="muted-label">${emptyText || 'No data'}</li>`;
+            return;
+        }
+        listEl.innerHTML = visibleItems.map(item => `<li>${escapeHtml(String(item))}</li>`).join('');
+        const toggleBtn = document.querySelector(`.collapse-btn[data-target="${listEl.id}"]`);
+        if (toggleBtn) {
+            if (items.length > collapsedCount) {
+                toggleBtn.style.visibility = 'visible';
+                const icon = toggleBtn.querySelector('i');
+                if (icon) icon.className = collapsed ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-up';
+            } else {
+                toggleBtn.style.visibility = 'hidden';
+            }
+        }
     }
 
     function openModal(mode = 'create', existing = null) {
@@ -133,6 +208,8 @@ document.addEventListener('DOMContentLoaded', () => {
         startInput.value = existing?.start || '';
         endInput.value = existing?.end || '';
         statusInput.value = existing?.status || 'Planned';
+        if (progressInput) progressInput.value = existing?.progress ?? 0;
+        toggleAllocProgress(statusInput.value);
 
         modal.classList.add('active');
     }
@@ -158,7 +235,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 site: siteInput.value.trim(),
                 start: startInput.value,
                 end: endInput.value,
-                status: statusInput.value
+                status: statusInput.value,
+                progress: statusInput.value === 'In Progress' ? Number(progressInput?.value) || 0 : null
             };
 
             if (editingId) {
@@ -186,6 +264,9 @@ document.addEventListener('DOMContentLoaded', () => {
             return '';
         };
         const id = String(pick('id', 'ID', 'allocationId', 'Allocation ID')).trim();
+        const progressRaw = pick('progress', 'Progress', 'Progress (%)', 'Progress%');
+        const statusVal = pick('status', 'Status') || 'Planned';
+        const progressVal = statusVal === 'In Progress' ? Number(progressRaw) || 0 : null;
         return {
             id: id || generateId(),
             projectName: pick('projectName', 'Project Name', 'project'),
@@ -194,7 +275,8 @@ document.addEventListener('DOMContentLoaded', () => {
             site: pick('site', 'Site'),
             start: pick('start', 'Start'),
             end: pick('end', 'End'),
-            status: pick('status', 'Status') || 'Planned'
+            status: statusVal,
+            progress: progressVal
         };
     }
 
@@ -219,11 +301,14 @@ document.addEventListener('DOMContentLoaded', () => {
             alert('ไม่พบตัวอ่าน Excel (XLSX) กรุณาเชื่อมต่ออินเทอร์เน็ตหรือเพิ่มไลบรารี XLSX');
             return;
         }
+        const isCsv = file.name.toLowerCase().endsWith('.csv');
         const reader = new FileReader();
         reader.onload = (e) => {
             try {
-                const data = new Uint8Array(e.target.result);
-                const workbook = XLSX.read(data, { type: 'array' });
+                const content = e.target.result;
+                const workbook = isCsv
+                    ? XLSX.read(content, { type: 'string' })
+                    : XLSX.read(new Uint8Array(content), { type: 'array' });
                 const sheetName = workbook.SheetNames[0];
                 const worksheet = workbook.Sheets[sheetName];
                 const json = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
@@ -237,7 +322,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 importInput.value = '';
             }
         };
-        reader.readAsArrayBuffer(file);
+        if (isCsv) reader.readAsText(file);
+        else reader.readAsArrayBuffer(file);
     }
 
     function exportCurrent() {
@@ -253,7 +339,8 @@ document.addEventListener('DOMContentLoaded', () => {
             'Site': a.site || '',
             'Start Date': a.start || '',
             'End Date': a.end || '',
-            'Status': a.status || ''
+            'Status': a.status || '',
+            'Progress (%)': Number(a.progress) || ''
         }));
         if (!rows.length) {
             alert('ไม่มีข้อมูลให้ส่งออก');
@@ -304,6 +391,9 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('click', (e) => {
         if (e.target === modal) closeModal();
     });
+    if (statusInput) {
+        statusInput.addEventListener('change', (e) => toggleAllocProgress(e.target.value));
+    }
 
     // import/export handlers
     if (importBtn && importInput) {
@@ -317,6 +407,17 @@ document.addEventListener('DOMContentLoaded', () => {
         exportBtn.addEventListener('click', exportCurrent);
     }
 
+    document.querySelectorAll('.collapse-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const targetId = btn.dataset.target;
+            const list = document.getElementById(targetId);
+            if (!list) return;
+            const collapsed = list.dataset.collapsed !== 'false';
+            list.dataset.collapsed = collapsed ? 'false' : 'true';
+            renderSummaryCards();
+        });
+    });
+
     Promise.all([loadAllocations(), loadProjects(), loadEmployees()]).then(([allocs, proj, emps]) => {
         allocations = allocs;
         projects = proj;
@@ -324,7 +425,14 @@ document.addEventListener('DOMContentLoaded', () => {
         populateSelect(projectInput, projects, 'name');
         populateSelect(employeeInput, employees, 'name');
         renderTable(allocations);
+        renderSummaryCards();
     });
 
     handleSubmit();
+
+    function toggleAllocProgress(statusVal) {
+        const show = statusVal === 'In Progress';
+        if (progressGroup) progressGroup.style.display = show ? 'block' : 'none';
+        if (!show && progressInput) progressInput.value = '';
+    }
 });

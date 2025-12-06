@@ -170,7 +170,7 @@
                                 </div>
                             </div>
                             <div style="margin-top:12px;">
-                                <button class="primary-btn" type="button" onclick="window.location.href='allocation.html'"><i class="fa-solid fa-circle-plus"></i> Allocation</button>
+                                <button class="primary-btn" type="button" id="open-allocation-from-project"><i class="fa-solid fa-circle-plus"></i> Allocation</button>
                             </div>
                         </div>
                     </div>
@@ -235,6 +235,41 @@
                 </div>
             </div>
         </main>
+    </div>
+
+    <!-- Allocation From Project Modal -->
+    <div id="project-allocation-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Assign Allocation</h3>
+                <button class="close-modal-btn" type="button"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="project-allocation-form">
+                    <div class="form-group">
+                        <label for="proj-alloc-assignee">Assignee <span class="required">*</span></label>
+                        <select id="proj-alloc-assignee" required>
+                            <option value="">Select employee</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="proj-alloc-role">Role</label>
+                        <input type="text" id="proj-alloc-role" placeholder="Project Engineer">
+                    </div>
+                    <div class="form-group">
+                        <label for="proj-alloc-start">Start Join Date</label>
+                        <input type="date" id="proj-alloc-start">
+                    </div>
+                    <div class="form-group">
+                        <label for="proj-alloc-reporter">Reporter</label>
+                        <select id="proj-alloc-reporter">
+                            <option value="">Select reporter</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="submit-btn" id="proj-alloc-submit">Create</button>
+                </form>
+            </div>
+        </div>
     </div>
     <script src="navbar.js"></script>
     <script src="sidebar.js"></script>

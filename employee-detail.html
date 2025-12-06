@@ -63,8 +63,8 @@
                 <!-- Info Grid -->
                 <div class="info-grid-top">
                     <div class="info-card">
-                        <h3>Work Experience</h3>
-                        <div id="work-experience" class="card-content-placeholder"></div>
+                        <h3><i class="fa-solid fa-screwdriver-wrench"></i> Skills</h3>
+                        <div id="skills-content" class="card-content-placeholder"></div>
                     </div>
                     <div class="info-card">
                         <h3>ข้อมูลติดต่อ</h3>
@@ -77,11 +77,16 @@
                 </div>
 
                 <div class="info-grid-bottom">
-                    <div class="info-card">
-                        <h3><i class="fa-solid fa-screwdriver-wrench"></i> Skills</h3>
-                        <div id="skills-content" class="card-content-placeholder"></div>
-                    </div>
                     <div class="info-card active-border">
+                        <div class="summary-card-header">
+                            <h3><i class="fa-solid fa-briefcase"></i> Work Experience</h3>
+                            <button class="icon-btn collapse-btn" type="button" id="toggle-work-history">
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+                        </div>
+                        <div id="work-experience" class="card-content-placeholder" data-collapsed="true"></div>
+                    </div>
+                    <div class="info-card">
                         <h3><i class="fa-solid fa-star"></i> Experience</h3>
                         <div id="experience-content" class="card-content-placeholder"></div>
                     </div>

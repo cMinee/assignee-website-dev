@@ -3,6 +3,7 @@ let projects = [];
 let currentView = [];
 let editingId = null;
 let employees = [];
+let allocations = [];
 
 document.addEventListener('DOMContentLoaded', () => {
     const storageKey = 'projectsData';
@@ -34,6 +35,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const districtInput = document.getElementById('proj-district');
     const siteDetailInput = document.getElementById('proj-site-detail');
     const statusInput = document.getElementById('proj-status');
+    const progressInput = document.getElementById('proj-progress');
+    const progressGroup = document.getElementById('proj-progress-group');
 
     const postalCodes = {
         "10110": "Khlong Toei, Bangkok",
@@ -80,6 +83,11 @@ document.addEventListener('DOMContentLoaded', () => {
         return Promise.resolve([]);
     }
 
+    function loadAllocationsFromStorage() {
+        if (window.sharedData) return window.sharedData.loadAllocationsData();
+        return Promise.resolve([]);
+    }
+
     function renderTable(data) {
         tableBody.innerHTML = '';
         currentView = data;
@@ -99,7 +107,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <td>${proj.vendor || ''}</td>
                 <td>${formatDate(proj.startDate)}</td>
                 <td>${formatDate(proj.endDate)}</td>
-                <td>${proj.status || 0}%</td>
+                <td>${formatStatusDisplay(proj)}</td>
                 <td>${displayAssignee}</td>
                 <td>
                     <div class="action-buttons">
@@ -145,6 +153,50 @@ document.addEventListener('DOMContentLoaded', () => {
         assigneeInput.innerHTML = opts.join('');
     }
 
+    function normalizeStatus(existing) {
+        const statusRaw = existing?.status ?? '';
+        const progressRaw = existing?.progress ?? existing?.statusProgress ?? '';
+        let statusVal = 'Planned';
+        let progressVal = null;
+
+        if (typeof statusRaw === 'string' && statusRaw.trim()) {
+            statusVal = statusRaw.trim();
+        } else if (typeof statusRaw === 'number') {
+            if (statusRaw >= 100) {
+                statusVal = 'Completed';
+            } else if (statusRaw > 0) {
+                statusVal = 'In Progress';
+                progressVal = statusRaw;
+            }
+        }
+
+        if (statusVal === 'In Progress' && progressRaw !== '' && progressRaw !== null && !Number.isNaN(Number(progressRaw))) {
+            progressVal = Number(progressRaw);
+        }
+
+        return { statusVal, progressVal, status: statusVal, progress: progressVal };
+    }
+
+    function toggleProjectProgress(statusVal) {
+        const show = statusVal === 'In Progress';
+        if (progressGroup) progressGroup.style.display = show ? 'block' : 'none';
+        if (!show && progressInput) progressInput.value = '';
+    }
+
+    function formatStatusDisplay(proj) {
+        const statusVal = proj.status;
+        const progressVal = proj.progress ?? proj.statusProgress;
+        if (statusVal === 'In Progress') {
+            if (progressVal !== undefined && progressVal !== null && progressVal !== '') {
+                const num = Number(progressVal);
+                return Number.isNaN(num) ? statusVal : `${statusVal} (${num}%)`;
+            }
+            return statusVal;
+        }
+        if (typeof statusVal === 'number') return `${statusVal}%`;
+        return statusVal || '';
+    }
+
     function openModal(mode = 'create', existing = null) {
         editingId = mode === 'edit' && existing ? existing.id : null;
         if (formTitle) formTitle.textContent = mode === 'edit' ? 'Edit Project' : 'Add New Project';
@@ -161,7 +213,11 @@ document.addEventListener('DOMContentLoaded', () => {
         zipInput.value = existing?.zip || '';
         districtInput.value = existing?.district || '';
         siteDetailInput.value = existing?.site || '';
-        statusInput.value = existing?.status || 0;
+
+        const { statusVal, progressVal } = normalizeStatus(existing);
+        statusInput.value = statusVal;
+        if (progressInput) progressInput.value = progressVal ?? 0;
+        toggleProjectProgress(statusVal);
 
         if (modal) modal.classList.add('active');
     }
@@ -184,6 +240,8 @@ document.addEventListener('DOMContentLoaded', () => {
         newProjectForm.addEventListener('submit', (e) => {
             e.preventDefault();
             const selectedEmp = employees.find(emp => String(emp.id) === String(assigneeInput.value));
+            const statusVal = statusInput.value;
+            const progressVal = statusVal === 'In Progress' ? Number(progressInput.value) || 0 : null;
             const project = {
                 id: (idInput.value || '').trim(),
                 name: nameInput.value.trim(),
@@ -199,7 +257,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 district: districtInput.value.trim(),
                 site: siteDetailInput.value.trim(),
                 siteAddress: buildFullAddress(),
-                status: Number(statusInput.value) || 0,
+                status: statusVal,
+                progress: progressVal,
                 scope: [],
                 milestones: [],
                 risks: [],
@@ -214,6 +273,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             saveProjectsToStorage(projects);
+            upsertAllocationFromProject(project, selectedEmp, progressVal, statusVal);
             renderTable(projects);
             filterData();
             newProjectForm.reset();
@@ -237,6 +297,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const startRaw = pick('startDate', 'Start Date');
         const endRaw = pick('endDate', 'End Date');
         const statusRaw = pick('status', 'Status');
+        const progressRaw = pick('progress', 'Progress', 'Progress (%)', 'Progress%');
 
         return {
             id: id || (window.sharedData ? window.sharedData.generateId('P', projects, 3) : `P${String(projects.length + 1).padStart(3, '0')}`),
@@ -244,7 +305,7 @@ document.addEventListener('DOMContentLoaded', () => {
             vendor: pick('vendor', 'Vendor') || '-',
             startDate: startRaw || '',
             endDate: endRaw || '',
-            status: Number(statusRaw) || 0,
+            ...normalizeStatus({ status: statusRaw, progress: progressRaw }),
             assignee: pick('assignee', 'Assignee') || 'Unassigned',
             summary: pick('summary', 'Summary'),
             site: pick('site', 'Site'),
@@ -290,11 +351,14 @@ document.addEventListener('DOMContentLoaded', () => {
             alert('ไม่พบตัวอ่าน Excel (XLSX) กรุณาเชื่อมต่ออินเทอร์เน็ตหรือเพิ่มไลบรารี XLSX');
             return;
         }
+        const isCsv = file.name.toLowerCase().endsWith('.csv');
         const reader = new FileReader();
         reader.onload = (e) => {
             try {
-                const data = new Uint8Array(e.target.result);
-                const workbook = XLSX.read(data, { type: 'array' });
+                const content = e.target.result;
+                const workbook = isCsv
+                    ? XLSX.read(content, { type: 'string' })
+                    : XLSX.read(new Uint8Array(content), { type: 'array' });
                 const sheetName = workbook.SheetNames[0];
                 const worksheet = workbook.Sheets[sheetName];
                 const json = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
@@ -308,7 +372,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 importInput.value = '';
             }
         };
-        reader.readAsArrayBuffer(file);
+        if (isCsv) reader.readAsText(file);
+        else reader.readAsArrayBuffer(file);
     }
 
     function attachImportHandlers() {
@@ -328,7 +393,8 @@ document.addEventListener('DOMContentLoaded', () => {
             'Vendor': p.vendor || '',
             'Start Date': formatDate(p.startDate),
             'End Date': formatDate(p.endDate),
-            'Status (%)': Number(p.status) || 0,
+            'Status': p.status || '',
+            'Progress (%)': Number(p.progress) || '',
             'Assignee': p.assignee || p.assigneeName || '',
             'Summary': p.summary || '',
             'Role': p.role || '',
@@ -358,6 +424,36 @@ document.addEventListener('DOMContentLoaded', () => {
         if (exportBtn) {
             exportBtn.addEventListener('click', exportCurrentView);
         }
+    }
+
+    function upsertAllocationFromProject(project, selectedEmp, progressVal, statusVal) {
+        if (!window.sharedData) return;
+        const employeeId = selectedEmp?.id || project.assigneeId || project.assignee;
+        const employeeName = selectedEmp?.name || project.assignee || project.assigneeName || '';
+        if (!employeeId) return;
+
+        const allocation = {
+            id: window.sharedData.generateId('AL', allocations, 3),
+            projectId: project.id,
+            projectName: project.name || project.id,
+            projectSummary: project.summary || project.detail || '',
+            projectScope: project.scope || [],
+            projectMilestones: project.milestones || [],
+            projectRisks: project.risks || [],
+            employeeId,
+            employeeName,
+            role: project.role || '',
+            site: project.site || '',
+            start: project.startDate || '',
+            end: project.endDate || '',
+            progress: statusVal === 'Completed' ? 100 : (progressVal ?? 0),
+            status: statusVal || 'Planned'
+        };
+
+        const idx = allocations.findIndex(a => a.projectId === project.id);
+        if (idx !== -1) allocations[idx] = { ...allocations[idx], ...allocation };
+        else allocations.unshift(allocation);
+        window.sharedData.saveAllocationsData(allocations);
     }
 
     // Search inputs
@@ -406,6 +502,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function loadAndRenderProjects() {
         employees = await loadEmployees();
+        allocations = await loadAllocationsFromStorage();
         populateAssigneeOptions();
         const data = await loadProjectsFromStorage();
         projects = Array.isArray(data) ? data : [];
@@ -418,6 +515,9 @@ document.addEventListener('DOMContentLoaded', () => {
         window.addEventListener('click', (e) => {
             if (e.target === modal) closeModal();
         });
+        if (statusInput) {
+            statusInput.addEventListener('change', (e) => toggleProjectProgress(e.target.value));
+        }
     }
 
     // Init
