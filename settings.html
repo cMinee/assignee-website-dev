@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Admin Accounts</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <script src="auth.js"></script>
+    <script>requireAuth();</script>
+    <div class="app-container">
+        <!-- Sidebar will be injected here -->
+        <main class="main-content">
+            <div class="dashboard-content">
+                <div class="page-header-card">
+                    <h2>Settings</h2>
+                    <div class="header-actions">
+                        <button class="primary-btn" type="button" id="open-create-user" data-permission="write"><i class="fa-solid fa-user-plus"></i> New Admin</button>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-header-info">
+                        <span>Admin Accounts</span>
+                    </div>
+                    <div class="table-container">
+                        <table class="employee-table">
+                            <thead>
+                                <tr>
+                                    <th>Email</th>
+                                    <th>Name</th>
+                                    <th>Role</th>
+                                    <th>Permission</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="settings-table-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="settings-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="settings-modal-title">Create Admin</h3>
+                <button class="close-modal-btn" type="button"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="settings-form">
+                    <div class="form-group">
+                        <label for="user-email">Email (username) <span class="required">*</span></label>
+                        <input type="email" id="user-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="user-name">Name <span class="required">*</span></label>
+                        <input type="text" id="user-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="user-role">Role</label>
+                        <input type="text" id="user-role" placeholder="Admin / Manager">
+                    </div>
+                    <div class="form-group">
+                        <label for="user-permission">Permission</label>
+                        <select id="user-permission">
+                            <option value="full">Create/Edit/Delete/Import/Export (with Settings if Super Admin)</option>
+                            <option value="fullNoSettings">Full access (no Settings page)</option>
+                            <option value="export">Export only</option>
+                            <option value="readOnly">Read only</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="user-password">Password <span class="required">*</span></label>
+                        <input type="password" id="user-password" placeholder="Temporary password" required>
+                    </div>
+                    <button type="submit" class="submit-btn" id="settings-submit" data-permission="write">Save</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="navbar.js"></script>
+    <script src="shared-data.js"></script>
+    <script src="sidebar.js"></script>
+    <script>
+        renderSidebar('settings');
+        renderNavbar({ titleText: 'Settings' });
+    </script>
+    <script src="settings.js"></script>
+</body>
+</html>

@@ -109,8 +109,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 <td>
                     <div class="action-buttons">
                         <button class="action-btn view" title="View"><i class="fa-solid fa-eye"></i></button>
-                        <button class="action-btn edit" title="Edit"><i class="fa-regular fa-pen-to-square"></i></button>
-                        <button class="action-btn delete" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                        <button class="action-btn edit" title="Edit" data-permission="write"><i class="fa-regular fa-pen-to-square"></i></button>
+                        <button class="action-btn delete" title="Delete" data-permission="write"><i class="fa-solid fa-trash"></i></button>
                     </div>
                 </td>
             `;

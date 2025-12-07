@@ -261,6 +261,11 @@ document.addEventListener('DOMContentLoaded', () => {
         window.addEventListener('click', (e) => {
             if (e.target === modal) closeModal();
         });
+
+        const perm = (typeof getCurrentPermission === 'function' ? getCurrentPermission() : 'full') || 'full';
+        if (String(perm).toLowerCase() !== 'full' && openModalBtn) {
+            openModalBtn.style.display = 'none';
+        }
     }
 
     function wireHistoryToggle() {

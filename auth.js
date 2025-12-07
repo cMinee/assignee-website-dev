@@ -1,6 +1,6 @@
-const MOCK_USERS = [
-  { email: 'admin@example.com', password: '123456', name: 'Super Admin', role: 'Administrator' },
-  { email: 'manager@example.com', password: 'letmein', name: 'Project Manager', role: 'Project Manager' }
+const FALLBACK_USERS = [
+  { email: 'admin@example.com', password: '123456', name: 'Super Admin', role: 'Super Admin', permission: 'full' },
+  { email: 'manager@example.com', password: 'letmein', name: 'Project Manager', role: 'Project Manager', permission: 'export' }
 ];
 
 const STORAGE_KEY = 'mockUser';
@@ -23,8 +23,18 @@ function setCurrentUser(user) {
   }
 }
 
-function loginMock(email, password) {
-  const user = MOCK_USERS.find(
+async function loginMock(email, password) {
+  let users = [];
+  try {
+    if (window.sharedData && typeof window.sharedData.loadUsersData === 'function') {
+      users = await window.sharedData.loadUsersData();
+    }
+  } catch (err) {
+    console.warn('Failed to load users from sharedData, falling back to defaults', err);
+  }
+  if (!Array.isArray(users) || users.length === 0) users = FALLBACK_USERS;
+
+  const user = users.find(
     (u) => u.email.toLowerCase() === email.toLowerCase() && u.password === password
   );
 
@@ -75,7 +85,38 @@ function wireLogoutButtons() {
   btns.forEach(btn => btn.addEventListener('click', logout));
 }
 
+function getCurrentPermission() {
+  const user = getCurrentUser();
+  return user?.permission || 'full';
+}
+
+function isSuperAdmin() {
+  const user = getCurrentUser();
+  return (user?.role || '').toLowerCase() === 'super admin' || user?.permission === 'super';
+}
+
+function enforcePermissionUI() {
+  const permRaw = getCurrentPermission() || 'full';
+  const perm = typeof permRaw === 'string' ? permRaw.toLowerCase() : 'full';
+  const showWrite = ['full', 'super', 'fullnosettings'].includes(perm);
+  const showExport = perm === 'export' || showWrite;
+
+  const toggleVisibility = (selector, show) => {
+    document.querySelectorAll(selector).forEach((el) => {
+      el.style.display = show ? '' : 'none';
+      if (!show && 'disabled' in el) el.disabled = true;
+    });
+  };
+
+  toggleVisibility('[data-permission="write"]', showWrite);
+  toggleVisibility('[data-permission="export"]', showExport);
+  if (!isSuperAdmin()) {
+    document.querySelectorAll('.settings-link').forEach(el => el.style.display = 'none');
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   wireLogoutButtons();
   hydrateUserUI();
+  enforcePermissionUI();
 });

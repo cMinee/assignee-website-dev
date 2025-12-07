@@ -24,10 +24,10 @@
                 <div class="page-header-card">
                     <h2>Project Management</h2>
                     <div class="header-actions">
-                        <button id="import-project-btn" class="icon-btn" title="Import from Excel"><i class="fa-solid fa-download"></i></button>
+                        <button id="import-project-btn" class="icon-btn" title="Import from Excel" data-permission="write"><i class="fa-solid fa-download"></i></button>
                         <input type="file" id="import-project-input" accept=".xlsx,.xls,.csv" style="display:none">
-                        <button id="export-project-btn" class="icon-btn" title="Export to Excel"><i class="fa-solid fa-upload"></i></button>
-                        <button class="primary-btn"><i class="fa-solid fa-plus"></i> New</button>
+                        <button id="export-project-btn" class="icon-btn" title="Export to Excel" data-permission="export"><i class="fa-solid fa-upload"></i></button>
+                        <button class="primary-btn" data-permission="write"><i class="fa-solid fa-plus"></i> New</button>
                     </div>
                 </div>
 
@@ -113,8 +113,8 @@
                         <input type="date" id="proj-end" required>
                     </div>
                     <div class="form-group">
-                        <label for="proj-assignee">Assignee <span class="required">*</span></label>
-                        <select id="proj-assignee" required>
+                        <label for="proj-assignee">Assignee</label>
+                        <select id="proj-assignee">
                             <option value="">Select employee</option>
                         </select>
                     </div>

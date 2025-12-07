@@ -28,6 +28,10 @@ function renderSidebar(activePage) {
                     <i class="fa-solid fa-diagram-project"></i>
                     <span>Allocation</span>
                 </a>
+                <a href="settings.html" class="menu-item settings-link ${activePage === 'settings' ? 'active' : ''}">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>Settings</span>
+                </a>
             </nav>
             <button class="menu-item sidebar-logout mobile-only" type="button" id="logout-btn-mobile">
                 <i class="fa-solid fa-arrow-right-from-bracket"></i>

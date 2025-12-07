@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (form) {
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!emailInput || !passwordInput) return;
 
@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const email = emailInput.value.trim();
       const password = passwordInput.value.trim();
 
-      const result = loginMock(email, password);
+      const result = await loginMock(email, password);
       if (result.ok) {
         window.location.href = 'dashboard.html';
       } else {

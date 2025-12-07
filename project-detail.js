@@ -213,6 +213,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!modal || !openBtn || !form) return;
 
+        const perm = (typeof getCurrentPermission === 'function' ? getCurrentPermission() : 'full') || 'full';
+        if (String(perm).toLowerCase() !== 'full') {
+            openBtn.style.display = 'none';
+            return;
+        }
+
         const openModal = () => {
             populateEmployeeSelect(assigneeSelect, 'Select employee');
             populateEmployeeSelect(reporterSelect, 'Select reporter');

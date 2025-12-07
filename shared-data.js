@@ -2,7 +2,8 @@
 const STORAGE_KEYS = {
   employees: 'employeesData',
   projects: 'projectsData',
-  allocations: 'allocationsData'
+  allocations: 'allocationsData',
+  users: 'adminAccountsData'
 };
 
 // Seed data used when localStorage is empty (removes dependency on JSON files)
@@ -221,6 +222,22 @@ function saveAllocationsData(list) {
   saveToStorage(STORAGE_KEYS.allocations, list || []);
 }
 
+async function loadUsersData() {
+  const stored = loadFromStorage(STORAGE_KEYS.users);
+  if (stored && Array.isArray(stored)) return stored;
+
+  const defaults = [
+    { id: 'U001', email: 'admin@example.com', password: '123456', name: 'Super Admin', role: 'Super Admin', permission: 'super' },
+    { id: 'U002', email: 'manager@example.com', password: 'letmein', name: 'Project Manager', role: 'Project Manager', permission: 'export' }
+  ];
+  saveUsersData(defaults);
+  return defaults;
+}
+
+function saveUsersData(list) {
+  saveToStorage(STORAGE_KEYS.users, list || []);
+}
+
 function generateId(prefix, list, length = 4) {
   const maxNum = (list || []).reduce((max, item) => {
     const num = parseInt(String(item.id || '').replace(/\D/g, ''), 10);
@@ -245,6 +262,8 @@ window.sharedData = {
   saveProjectsData,
   loadAllocationsData,
   saveAllocationsData,
+  loadUsersData,
+  saveUsersData,
   generateId,
   formatDateDisplay
 };

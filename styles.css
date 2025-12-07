@@ -685,6 +685,15 @@ hr {
     background-color: rgba(0,0,0,0.05);
 }
 
+.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+[data-permission] {
+  display: inline-flex;
+}
+
 .primary-btn {
     background-color: #fff;
     border: 1px solid #ddd;

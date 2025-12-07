@@ -19,10 +19,10 @@
                 <div class="page-header-card">
                     <h2>Allocation</h2>
                     <div class="header-actions">
-                        <button id="import-allocation-btn" class="icon-btn" title="Import from Excel"><i class="fa-solid fa-download"></i></button>
+                        <button id="import-allocation-btn" class="icon-btn" title="Import from Excel" data-permission="write"><i class="fa-solid fa-download"></i></button>
                         <input type="file" id="import-allocation-input" accept=".xlsx,.xls,.csv" style="display:none">
-                        <button id="export-allocation-btn" class="icon-btn" title="Export to Excel"><i class="fa-solid fa-upload"></i></button>
-                        <button class="primary-btn" id="open-allocation-modal"><i class="fa-solid fa-plus"></i> Create Allocation</button>
+                        <button id="export-allocation-btn" class="icon-btn" title="Export to Excel" data-permission="export"><i class="fa-solid fa-upload"></i></button>
+                        <button class="primary-btn" id="open-allocation-modal" data-permission="write"><i class="fa-solid fa-plus"></i> Create Allocation</button>
                     </div>
                 </div>
 
