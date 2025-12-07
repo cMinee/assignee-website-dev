@@ -239,6 +239,19 @@ hr {
   font-size: var(--fs-small);
 }
 
+.export-section {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fa-file-pdf {
+  color: #D32F2F;
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
 /* Stats Grid */
 .stats-grid {
   display: grid;
