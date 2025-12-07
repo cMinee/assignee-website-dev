@@ -166,6 +166,7 @@ hr {
   gap: 10px;
   font-size: 1rem;
   color: var(--text-primary);
+  position: relative;
 }
 
 .user-pill {
@@ -179,6 +180,7 @@ hr {
   font-weight: 500;
   font-size: 0.95rem;
   min-width: 140px;
+  cursor: pointer;
 }
 
 .user-name {
@@ -206,6 +208,41 @@ hr {
 
 .logout-btn:active {
   transform: translateY(1px);
+}
+
+.user-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  background: #fff;
+  border: 1px solid rgba(0,0,0,0.06);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  border-radius: 14px;
+  padding: 12px 14px;
+  min-width: 220px;
+  display: none;
+  z-index: 20;
+}
+
+.user-dropdown.open {
+  display: block;
+}
+
+.user-dropdown p {
+  margin: 4px 0;
+}
+
+.user-dropdown-name {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.user-dropdown-email {
+  color: var(--text-secondary);
+}
+
+.user-dropdown-role {
+  font-size: 0.95rem;
 }
 
 /* Dashboard Content */
